@@ -1,0 +1,9 @@
+.venv/
+.DS_Store
+/Manifest.toml
+results/*.log
+paper/*.aux
+paper/*.log
+paper/*.bbl
+paper/*.blg
+paper/*.out

@@ -1,0 +1,6 @@
+[deps]
+FFTW = "7a1cc6ca-52ef-59f5-83cd-3a7055c09341"
+StatRQA = "b6b37b21-c3da-4e32-bd30-274db0d98177"
+
+[sources]
+StatRQA = {path = ".."}

@@ -1,0 +1,39 @@
+\paragraph{Comparison with RecurrenceMicrostatesAnalysis.jl.} We compare with the
+estimators of DET and LAM of \cite{ferreira2025} (version 0.5.4, random sampling
+with a fixed number of microstates) on the same machine (Apple M5 Max), the same
+series and the same target: the full-plot value with $\ell=2$ and the main
+diagonal included, which is what that package samples. For each budget we record
+the wall time of one call (best of the repetitions) and the root-mean-square error
+over 30 to 200 repetitions. One call of the present method returns RR, DET, LAM,
+$L$ and TT with their standard errors; the package needs one call per quantifier
+and returns no error estimate. Our exact reference agrees with
+RecurrenceAnalysis.jl \cite{datseris2018} to ten digits for $L$ and TT; for DET
+and LAM the two differ by the factor $(K-1)/K$, which comes from the way that
+package counts the recurrent points when the main diagonal is excluded.
+
+Figure~\ref{fig:benchmark} shows the error against the wall time for $K=10^5$ with
+16 threads. At the largest common time (50--70 ms) the error of the present
+method is smaller by a factor between $1.1$ and $10$, depending on the system and
+the quantifier, for both $K=10^4$ and $K=10^5$. Reading the curves horizontally,
+the time needed to reach a root-mean-square error of $3\times10^{-3}$, $10^{-3}$
+or $3\times10^{-4}$ is shorter by a factor of $1.9$ to $20$ on one thread in all
+36 cases (median $3.8$). With 16 threads it is shorter in 34 of the 36 cases, by
+up to a factor $20$ (median $2.6$); in the two remaining cases, both of them jobs
+of less than $0.1$~ms, it is longer by a factor of about $1.5$. The gain has two sources:
+a block of contiguous cells costs less per distance evaluation than scattered
+microstates, and the halo estimator needs no more evaluations for the same
+variance (Fig.~\ref{fig:efficiency}).
+
+For $K=10^4$ the error of the package stops decreasing at about $2\times10^{-4}$
+for the determinism and $1.2\times10^{-4}$ for the laminarity of the Lorenz
+series, however many microstates are drawn, which is consistent with a bias of
+order $1/K$; we did not trace its origin. The present estimator has no such floor
+(Theorem~\ref{thm:unbiased}) and reaches $3.5\times10^{-5}$ and
+$1.2\times10^{-5}$ in the same time.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/benchmark_t16.pdf}
+\caption{Root-mean-square error against wall time, 16 threads, $K=10^5$,
+$\varepsilon=0.1$.}\label{fig:benchmark}
+\end{figure}

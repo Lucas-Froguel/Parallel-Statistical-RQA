@@ -1,0 +1,148 @@
+\paragraph{Long-memory series.} Figure~\ref{fig:colored} repeats the experiment of
+Fig.~7 of \cite{froguel2022} on coloured noise ($K=5000$, ten series per exponent,
+twenty repetitions each). For $\beta\ge1$ the error of the original estimator
+grows, up to $11\%$ for DET and $7\%$ for LAM, and larger blocks only partly
+compensate: this is the
+heterogeneity term $\beta_{\rm het}$ of Corollary~\ref{cor:budget}. The halo
+estimator stays below $1\%$ for every $\beta$ and every $q$, with a relative bias
+below $0.15\%$ in absolute value.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/colored_noise.pdf}
+\caption{Relative RMSE for Gaussian noise with spectrum $1/f^{\beta}$, $K=5000$,
+$n=\lfloor K/q\rfloor$ blocks.}\label{fig:colored}
+\end{figure}
+
+\paragraph{Confidence intervals.} Table~\ref{tab:coverage} reports how often the
+nominal $95\%$ interval of Corollary~\ref{cor:clt} contains the full-plot value
+(1000 repetitions, so the Monte Carlo error is about $0.7\%$). Coverage is at the
+nominal level as soon as the sample holds enough recurrent cells of both kinds.
+It fails for very small samples of a quantifier close to one: with $q=1$ and
+$n=100$ a sample contains a few tens of recurrent cells at most, and for the Lorenz series
+($\mathrm{LAM}=0.991$) most samples contain no isolated vertical cell, so the
+estimated standard error is zero. The same happens to any estimator of a
+proportion near the boundary; larger samples, or blocks of moderate size,
+restore the nominal level.
+
+\begin{table}[t]
+\centering
+\caption{Coverage of the nominal $95\%$ confidence interval, in per cent, for
+$n=10^2$, $10^3$ and $10^4$ blocks. $K=10^4$, $\varepsilon=0.1$.}\label{tab:coverage}
+\begin{tabular}{llcccccc}
+\toprule
+ & & \multicolumn{3}{c}{DET} & \multicolumn{3}{c}{LAM}\\
+\cmidrule(lr){3-5}\cmidrule(lr){6-8}
+$q$ & system & $10^2$ & $10^3$ & $10^4$ & $10^2$ & $10^3$ & $10^4$\\
+\midrule
+1 & noise & 93.4 & 94.9 & 95.4 & 92.8 & 95.6 & 94.7\\
+  & logistic & 92.5 & 94.0 & 94.5 & 91.1 & 94.4 & 94.2\\
+  & Lorenz & 86.7 & 93.4 & 95.6 & 21.9 & 89.1 & 94.3\\
+8 & noise & 94.2 & 94.1 & 96.0 & 94.5 & 95.4 & 94.2\\
+  & logistic & 94.6 & 94.9 & 94.6 & 93.5 & 96.1 & 94.0\\
+  & Lorenz & 94.2 & 94.8 & 94.1 & 87.2 & 94.0 & 96.1\\
+32 & noise & 95.4 & 95.6 & 94.5 & 94.5 & 95.5 & 94.2\\
+  & logistic & 95.6 & 96.3 & 94.3 & 93.8 & 95.8 & 94.2\\
+  & Lorenz & 94.6 & 95.4 & 94.7 & 92.6 & 94.7 & 95.3\\
+128 & noise & 95.3 & 94.9 & 95.6 & 94.3 & 95.5 & 94.6\\
+  & logistic & 94.7 & 94.9 & 93.6 & 94.8 & 94.4 & 95.1\\
+  & Lorenz & 95.5 & 95.4 & 95.1 & 94.9 & 95.3 & 94.0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Prescribed tolerance.} Table~\ref{tab:tolerance} shows
+Algorithm~\ref{alg:adaptive} with $\delta=0.05$, $q=32$, $n_0=256$ and targets DET
+and LAM (absolute tolerance, 200 runs per row). Over the 24 configurations the
+tolerance was exceeded in at most $1\%$ of the runs, against the $5\%$ allowed;
+the rule is conservative because the levels are split over the looks and because
+doubling overshoots the required sample. The number of blocks is the same for
+$K=10^4$ and $K=10^5$. Figure~\ref{fig:cost} extends this to $K=10^8$: a tolerance
+of $0.01$ costs between $1.2\times10^6$ and $4.3\times10^6$ distance evaluations
+at every length, against $K^2=10^{16}$ for the full plot of the longest series.
+The remark after Proposition~\ref{prop:hoeffding} also has a converse that the
+table makes visible: for a short series and a tight tolerance, sampling with
+replacement can cost more than the full plot ($K=10^4$, $t=10^{-3}$), and the
+exact computation should be used instead.
+
+\begin{table}[t]
+\centering
+\caption{Algorithm~\ref{alg:adaptive}: fraction of runs whose error exceeds the
+tolerance $t$ (largest of DET and LAM), and mean number of distance evaluations
+relative to the full plot.}\label{tab:tolerance}
+\begin{tabular}{llcccc}
+\toprule
+ & & \multicolumn{2}{c}{$K=10^4$} & \multicolumn{2}{c}{$K=10^5$}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+system & $t$ & exceeded & evaluations$/K^2$ & exceeded & evaluations$/K^2$\\
+\midrule
+noise & $0.03$ & 0 & $3.0\times10^{-3}$ & 0 & $3.0\times10^{-5}$\\
+ & $0.01$ & 0 & $1.4\times10^{-2}$ & 0.5\% & $1.3\times10^{-4}$\\
+ & $0.003$ & 0 & $0.19$ & 0 & $1.9\times10^{-3}$\\
+ & $0.001$ & 0 & $3.0$ & 0 & $3.0\times10^{-2}$\\
+logistic & $0.03$ & 0 & $3.0\times10^{-3}$ & 0 & $3.0\times10^{-5}$\\
+ & $0.01$ & 0 & $3.7\times10^{-2}$ & 0 & $4.2\times10^{-4}$\\
+ & $0.003$ & 0 & $0.38$ & 1.0\% & $3.8\times10^{-3}$\\
+ & $0.001$ & 0 & $6.1$ & 0 & $6.1\times10^{-2}$\\
+Lorenz & $0.03$ & 0 & $3.0\times10^{-3}$ & 0 & $3.0\times10^{-5}$\\
+ & $0.01$ & 0.5\% & $3.0\times10^{-3}$ & 0 & $3.0\times10^{-5}$\\
+ & $0.003$ & 0 & $2.4\times10^{-2}$ & 0 & $2.4\times10^{-4}$\\
+ & $0.001$ & 0 & $0.38$ & 0 & $1.9\times10^{-3}$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.5\textwidth]{figures/cost_vs_K.pdf}
+\caption{Distance evaluations used by Algorithm~\ref{alg:adaptive} for an
+absolute tolerance of $0.01$ on DET and LAM, against the series length.}\label{fig:cost}
+\end{figure}
+
+\paragraph{Choice of the block size.} With the bias removed, $q$ only trades
+variance against cost. Figure~\ref{fig:efficiency} shows the number of distance
+evaluations needed for a standard error of $0.01$ ($K=10^5$). Very small blocks
+waste evaluations on the halo ($9$ evaluations per cell at $q=1$); large blocks
+waste them on cells that are correlated with each other. The optimum is between
+$q=2$ and $q=64$ depending on the quantifier and the system, and the penalty for
+large blocks is severe for long-memory series: for $1/f$ noise, $q=512$ needs
+$180$ times more evaluations than $q=2$ for the determinism. Large blocks were
+needed in \cite{froguel2022} only to suppress the truncation bias. In wall time
+the optimum shifts to somewhat larger blocks, since a block of contiguous cells is
+cheaper per evaluation than scattered ones; $q=32$ is a good default.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/efficiency_vs_q.pdf}
+\caption{Distance evaluations needed by the halo estimator for a standard error
+of $0.01$, against the block size. $K=10^5$, $\varepsilon=0.1$.}\label{fig:efficiency}
+\end{figure}
+
+\input{benchmark}
+
+\input{gpu}
+
+% ---------------------------------------------------------------------------
+\section{Discussion}\label{sec:discussion}
+
+\paragraph{Relation to small microstates.} For $\ell=2$ and $q=1$ the halo
+estimator of the determinism reads a diagonal of three cells and counts the
+pattern $0\,1\,0$, which is the estimator used in \cite{ferreira2025}. The present
+framework therefore contains both the large blocks of \cite{froguel2022} and the
+small microstates as the two ends of one family, shows that all its members are
+unbiased once the halo is read, attaches a standard error to each, and identifies
+the block size as a free parameter to be chosen for efficiency.
+
+\paragraph{Scope and limitations.} The theory covers every quantifier that is a
+ratio of totals of local statistics: RR, DET, LAM, $L$, TT for any minimal
+lengths, and by the same argument their cross- and joint-recurrence versions.
+It does not cover quantifiers that depend on unbounded neighbourhoods, such as the
+longest line or the entropy of the line-length distribution, for which a halo of
+fixed width leaves a truncation error. The confidence intervals are with respect
+to the full-plot value of the given series, not to a property of the underlying
+system (Remark~\ref{rem:floor}). The stopping rule relies on the normal
+approximation, which is poor for proportions within a few standard errors of $0$
+or $1$ when the sample is small. Finally, the cost statements count distance
+evaluations and assume that the series fits in memory. The GPU kernel is so far
+restricted to scalar series, $\ell=2$ and $q\le30$, and was run on one device
+only.

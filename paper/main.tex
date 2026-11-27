@@ -1,0 +1,84 @@
+\documentclass[11pt]{article}
+\usepackage[margin=2.6cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[colorlinks,allcolors=blue]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\title{Statistical recurrence quantification analysis:\\ exact sampling theory and error control}
+\author{Lucas Belasque Froguel}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Statistical recurrence quantification analysis estimates the quantifiers of a
+recurrence plot from randomly sampled blocks of the plot, at a cost that is linear
+in the length $K$ of the series instead of quadratic. Its accuracy was so far
+established only empirically. We give the theory. First, we show that the
+quantifiers are ratios of counts of local cell patterns, and that the error of the
+original method has two sources that we compute in closed form: lines are cut at
+the border of a block, which lowers the determinism by a relative amount
+$2\ell(\ell-1)/(qL)$ and the laminarity by $\ell(\ell-1)/(q\,\mathrm{TT})$ for
+blocks of size $q$, minimal line length $\ell$, mean diagonal line length $L$ and
+trapping time $\mathrm{TT}$; and averaging per-block quantifiers adds a covariance
+term. This explains the power-law decay of the error with the block size, its
+saturation with the number of samples and its independence of the series length.
+Second, we show that reading each block together with a halo of $\ell-1$ cells
+makes the block counts exactly unbiased for any data and any block size, which
+yields consistent estimators of the recurrence rate, determinism, laminarity, mean
+line length and trapping time, with standard errors. Third, we turn the standard
+error into a stopping rule that returns the quantifiers to a prescribed tolerance
+at a cost that does not depend on $K$. Numerical experiments on noise, the
+logistic map, the Lorenz system and coloured noise confirm the predictions. A GPU
+implementation evaluates about $9\times10^{10}$ cells of the plot per second on a
+laptop.
+\end{abstract}
+
+\section{Introduction}
+
+Recurrence plots \cite{eckmann1987} and their quantification \cite{marwan2007}
+are standard tools of nonlinear time series analysis. The quantifiers are
+statistics of the diagonal and vertical lines of the plot, and computing them
+visits all $K^2$ cells of the plot of a series of length $K$. Parallel and GPU
+implementations \cite{rawald2017} reduce the time but not the quadratic growth.
+
+Statistical recurrence quantification analysis \cite{froguel2022} takes another
+route. It draws $n$ random $q\times q$ blocks of the plot (large recurrence
+microstates in the sense of \cite{corso2018}), computes the quantifier of each
+block as if it were a small plot, and averages. With $n=\lfloor K/q\rfloor$ blocks
+the cost is $qK$ distance evaluations. The method was validated numerically: the
+error decreases as a power law in $q$, saturates when $n$ grows, does not grow
+with $K$, and is larger for long-memory series. Why, and how large the error is
+for a given series, remained open. Sampling approaches have since become common
+\cite{ferreira2025,marwan2025}, but still without error estimates.
+
+This paper supplies the missing theory and uses it to improve the method.
+Section~\ref{sec:setting} rewrites the quantifiers as ratios of counts of local
+patterns. Section~\ref{sec:halo} shows that block sampling with a halo is exactly
+unbiased and gives confidence intervals. Section~\ref{sec:truncation} derives the
+bias of the original method in closed form and explains its empirical behaviour.
+Section~\ref{sec:tolerance} gives an algorithm that reaches a prescribed
+tolerance. Section~\ref{sec:population} lists closed forms for stationary
+processes. Section~\ref{sec:experiments} reports numerical experiments, and
+Section~\ref{sec:gpu} a GPU implementation.
+
+\input{theory}
+\input{experiments}
+
+\bibliographystyle{unsrtnat}
+\bibliography{refs}
+\end{document}

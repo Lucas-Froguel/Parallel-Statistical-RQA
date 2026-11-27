@@ -1,0 +1,51 @@
+% ---------------------------------------------------------------------------
+\section{GPU implementation}\label{sec:gpu}
+
+Block sampling suits a GPU: the blocks are independent, each reads two short
+contiguous pieces of the series, and its result is five integers. We assign one
+GPU thread to one block. For $\ell_{\mathrm d}=\ell_{\mathrm v}=2$ the
+classification of the cells of a row needs only the rows above and below. Write
+$m_u$ for the bit mask of the recurrent cells of row $u$ of the block with its
+halo (bit $v$ is the cell $(u,v)$), and $I$ for the mask of the block columns.
+Then, with $\ll$ and $\gg$ the bit shifts and $|\cdot|$ the population count,
+\begin{align*}
+B&=\textstyle\sum_u|m_u\wedge I|, &
+A_{\mathrm d}&=\textstyle\sum_u\bigl|m_u\wedge\bigl((m_{u-1}\ll1)\vee(m_{u+1}\gg1)\bigr)\wedge I\bigr|, \\
+A_{\mathrm v}&=\textstyle\sum_u|m_u\wedge(m_{u-1}\vee m_{u+1})\wedge I|, &
+N_{\mathrm d}&=\textstyle\sum_u\bigl|m_u\wedge\neg(m_{u-1}\ll1)\wedge(m_{u+1}\gg1)\wedge I\bigr|,
+\end{align*}
+and $N_{\mathrm v}=\sum_u|m_u\wedge\neg m_{u-1}\wedge m_{u+1}\wedge I|$, the sums
+running over the rows of the block. A thread therefore keeps three 32-bit masks
+and five counters, uses no scratch memory, and never stores a block, which allows
+$q\le30$. The corners are drawn on the CPU, in parallel and from seeded
+generators, so that they are exactly uniform and reproducible; the per-block
+counts are reduced to the moments needed by \eqref{eq:ros} on the CPU. The kernel
+is written with KernelAbstractions.jl and is not tied to one vendor; we ran it
+with Metal on an Apple M5 Max in single precision, which Metal requires. Its
+block counts are identical to those of the CPU kernel on the same single-precision
+data, for every block of the test suite (three systems, four configurations,
+$20\,000$ blocks each).
+
+With $q=30$ the kernel evaluates about $9\times10^{10}$ cells per second, against
+$10^{10}$ for the CPU kernel on 16 threads. A launch costs about $0.7$~ms, so the
+GPU pays off for jobs of more than a few milliseconds: $10^{10}$ evaluations take
+$0.13$~s instead of $1.1$~s (Fig.~\ref{fig:gpu}), and an RMSE of $10^{-4}$ is
+reached $1.1$ to $8.4$ times faster than on the CPU, depending on the system and
+the quantifier. For smaller jobs the CPU kernel is faster. Algorithm~\ref{alg:adaptive}
+runs unchanged on either device.
+
+Figure~\ref{fig:gpu} also shows the Metal backend of
+RecurrenceMicrostatesAnalysis.jl \cite{ferreira2025}. On this machine it is about
+ten times slower than the CPU version of the same package, so the comparison of
+Section~\ref{sec:experiments} is the more demanding one. In the 13 cases in which
+both GPU codes reach the same RMSE ($10^{-3}$, $3\times10^{-4}$ or $10^{-4}$ on
+DET or LAM), the present kernel reaches it $4$ to $280$ times sooner. These
+figures are for one device; we have not run either code on other hardware.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/benchmark_gpu.pdf}
+\caption{Root-mean-square error against wall time on the CPU (16 threads) and the
+GPU (Metal) of an Apple M5 Max, single precision, $K=10^5$, $\varepsilon=0.1$,
+$q=30$ for the present method.}\label{fig:gpu}
+\end{figure}

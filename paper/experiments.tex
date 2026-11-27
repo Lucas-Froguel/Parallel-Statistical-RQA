@@ -1,0 +1,83 @@
+% ---------------------------------------------------------------------------
+\section{Numerical experiments}\label{sec:experiments}
+
+We use the three systems of \cite{froguel2022}: uniform white noise, the logistic
+map $x_{t+1}=4x_t(1-x_t)$, and the $x$ coordinate of the Lorenz system
+($\sigma=10$, $\rho=28$, $\beta=8/3$; fourth-order Runge--Kutta with step $0.01$,
+one sample every five steps), plus Gaussian noise with spectrum $1/f^{\beta}$
+\cite{timmer1995}. Every series is rescaled to $[0,1]$. Unless stated otherwise
+$\varepsilon=0.1$, $\ell_{\mathrm d}=\ell_{\mathrm v}=2$, the main diagonal is
+excluded ($w=1$) and $K=10^4$. ``Exact'' values are computed on the full plot.
+The \emph{original} estimator draws full blocks with corners in
+$\{1,\dots,K-q+1\}$, analyses each block in isolation and averages the per-block
+quantifiers; the \emph{halo} estimator is \eqref{eq:ros} with the design of
+Section~\ref{sec:halo}. All code and data are available with the paper.
+
+\paragraph{Exactness.} Theorems~\ref{thm:unbiased} and~\ref{thm:truncation} are
+identities between integers, and the test suite verifies them as such: summing the
+block counts over all corners reproduces $q^2$ times the full-plot counts for the
+halo design, and \eqref{eq:trunc-d}--\eqref{eq:trunc-v} for isolated blocks on
+periodic plots, for several $K$, $q$, $\varepsilon$, $w$ and
+$\ell\in\{2,\dots,5\}$.
+
+\paragraph{Truncation law.} Figure~\ref{fig:law} compares the bias of the
+isolated-block ratio of sums with \eqref{eq:law}, where $L$ and $\mathrm{TT}$ are
+taken from the full plot. There is no fitted parameter. The measured and predicted
+values agree within the sampling uncertainty for the three systems, over two
+orders of magnitude of $q$. The ordering of the
+curves is the ordering of the mean line lengths ($L=2.23$, $3.17$ and $4.65$ for
+noise, logistic map and Lorenz). For $q\gtrsim K/20$ the boundary term of order
+$q/K$ becomes visible, most clearly in the laminarity of white noise; it
+disappears when the corners are drawn from the extended range.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/truncation_law.pdf}
+\caption{Relative underestimation of DET and LAM by isolated blocks (ratio of
+sums) against the block size, and the truncation law \eqref{eq:law} with $L$ and
+$\mathrm{TT}$ from the full plot. $K=10^4$, $\varepsilon=0.1$. Only points whose
+bias exceeds twice its standard error are shown.}\label{fig:law}
+\end{figure}
+
+\paragraph{Error against the block size.} Figure~\ref{fig:q} repeats the
+experiment of Fig.~4 of \cite{froguel2022}: relative root-mean-square error with
+$n=\lfloor K/q\rfloor$ blocks. The original estimator follows the $q^{-1}$ law
+until the sampling noise takes over. The halo estimator has no bias, so its error
+is the sampling noise alone at every $q$: for the determinism, its error at $q=32$ is
+below that of the original estimator at $q=200$ for the three systems, with less
+than a fifth of the distance evaluations.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/error_vs_q.pdf}
+\caption{Relative RMSE against the block size with $n=\lfloor K/q\rfloor$ blocks
+(200 repetitions), $K=10^4$.}\label{fig:q}
+\end{figure}
+
+\paragraph{Error against the number of blocks and the series length.}
+Figure~\ref{fig:n} shows the saturation predicted by Corollary~\ref{cor:budget}:
+with $q=100$ the error of the original estimator stops at the floor
+$|\beta_{\rm tr}+\beta_{\rm het}|$. For white noise the floor is the truncation law
+alone ($1.81\%$ measured, $1.78\%$ predicted for DET); for the Lorenz system the
+heterogeneity term adds to it ($1.18\%$ against $0.87\%$). The error of the halo
+estimator decays as $n^{-1/2}$ throughout, and the standard error computed from
+the sample by \eqref{eq:ros} coincides with the observed error.
+Figure~\ref{fig:K} shows that with $n=\lfloor K/q\rfloor$ the error of the
+original estimator is independent of $K$, at the same floor, while that of the
+halo estimator decreases as $K^{-1/2}$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/error_vs_n.pdf}
+\caption{Relative RMSE against the number of blocks, $q=100$, $K=10^4$ (100
+repetitions). Dotted lines: truncation law.}\label{fig:n}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/error_vs_K.pdf}
+\caption{Relative RMSE against the series length with $q=100$ and
+$n=\lfloor K/q\rfloor$ (100 repetitions). Dotted lines: truncation law.}\label{fig:K}
+\end{figure}
+
+\input{experiments2}

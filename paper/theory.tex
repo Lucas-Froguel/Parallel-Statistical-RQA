@@ -1,0 +1,422 @@
+% ---------------------------------------------------------------------------
+\section{Setting and notation}\label{sec:setting}
+
+Let $x_1,\dots,x_K$ be points of a metric space $(\mathcal X,d)$, let $\varepsilon>0$
+and let $w\ge 0$ be an integer (the Theiler window). Write $[K]=\{1,\dots,K\}$ and
+$\Lambda=[K]^2$. The recurrence plot is the function $R:\mathbb Z^2\to\{0,1\}$,
+\begin{equation}\label{eq:rp}
+R(a,b)=\begin{cases}
+\mathbf 1\{d(x_a,x_b)\le\varepsilon\} & (a,b)\in\Lambda,\ |a-b|\ge w,\\
+0 & \text{otherwise.}
+\end{cases}
+\end{equation}
+Setting $R=0$ outside $\Lambda$ encodes the usual convention that a line ends at
+the border of the plot. We call the elements of $\mathbb Z^2$ \emph{cells} and say
+that $c$ is recurrent if $R(c)=1$.
+
+Fix a direction $e\in\{(1,1),(1,0)\}$; $e=(1,1)$ gives diagonal lines and
+$e=(1,0)$ vertical lines. A \emph{line} of direction $e$ is a maximal set of
+recurrent cells of the form $\{c+se: 0\le s<m\}$; $m$ is its length. Every
+recurrent cell $c$ lies on exactly one line of each direction, and we write
+$m_e(c)$ for its length. Let $P_e(l)$ be the number of lines of direction $e$ and
+length $l$. For a minimal length $\ell\ge 1$ define the counts
+\begin{equation}
+\begin{aligned}
+B &=\sum_{c\in\Lambda}R(c), \qquad
+A_e =\#\{c\in\Lambda: R(c)=1,\ m_e(c)\ge \ell\},\\
+N_e &=\#\{\text{lines of direction $e$ and length at least $\ell$}\}.
+\end{aligned}
+\end{equation}
+We write $A_{\mathrm d},N_{\mathrm d}$ for $e=(1,1)$ and $A_{\mathrm v},N_{\mathrm v}$ for
+$e=(1,0)$, with minimal lengths $\ell_{\mathrm d}$ and $\ell_{\mathrm v}$.
+
+\begin{lemma}[Quantifiers are ratios of cell counts]\label{lem:cells}
+$\sum_{l\ge\ell} l\,P_e(l)=A_e$, $\sum_{l\ge \ell}P_e(l)=N_e$ and
+$\sum_{l\ge 1}l\,P_e(l)=B$. Consequently
+\begin{equation}\label{eq:quantifiers}
+\mathrm{RR}=\frac{B}{K^2},\qquad
+\mathrm{DET}=\frac{A_{\mathrm d}}{B},\qquad
+\mathrm{LAM}=\frac{A_{\mathrm v}}{B},\qquad
+L=\frac{A_{\mathrm d}}{N_{\mathrm d}},\qquad
+\mathrm{TT}=\frac{A_{\mathrm v}}{N_{\mathrm v}} .
+\end{equation}
+Moreover, for a cell $c$,
+\begin{enumerate}
+\item[(a)] $R(c)=1$ and $m_e(c)\ge\ell$ if and only if there is $t\in\{0,\dots,\ell-1\}$ with
+$R(c+(s-t)e)=1$ for all $s\in\{0,\dots,\ell-1\}$;
+\item[(b)] $c$ is the first cell of a line of length at least $\ell$ if and only if
+$R(c-e)=0$ and $R(c+se)=1$ for all $s\in\{0,\dots,\ell-1\}$.
+\end{enumerate}
+In particular both indicators are determined by the values of $R$ on
+$\{c+se:|s|\le \max(\ell-1,1)\}$.
+\end{lemma}
+\begin{proof}
+A line of length $l$ contains $l$ cells, so $\sum_{l\ge\ell}l\,P_e(l)$ counts the
+recurrent cells that lie on a line of length at least $\ell$, which is $A_e$; the
+other two sums are immediate. For (a), if $m_e(c)\ge\ell$ the line through $c$
+contains a window of $\ell$ consecutive cells that contains $c$; conversely such a
+window lies inside the line through $c$. Part (b) is the definition of a maximal
+run.
+\end{proof}
+
+The identities \eqref{eq:quantifiers} are the usual definitions of the recurrence
+rate, determinism, laminarity, mean diagonal line length and trapping time. What
+matters below is that each numerator and denominator is a sum over cells of a
+function that only looks at a bounded neighbourhood of the cell.
+
+\begin{definition}[Local statistic]
+A function $f:\mathbb Z^2\to\mathbb R$ is a \emph{local statistic of radius $h$} if
+$f(c)$ is determined by the restriction of $R$ to $c+\{-h,\dots,h\}^2$ and $f(c)=0$
+for $c\notin\Lambda$. Its \emph{total} is $F=\sum_{c\in\Lambda}f(c)$.
+\end{definition}
+By Lemma~\ref{lem:cells}, $B$ is the total of a local statistic of radius $0$ and
+$A_e,N_e$ are totals of local statistics of radius $h=\max(\ell-1,1)$.
+
+% ---------------------------------------------------------------------------
+\section{Block sampling with a halo is exactly unbiased}\label{sec:halo}
+
+Fix a block size $q\in[K]$. Draw a corner $(I,J)$ uniformly from
+$\{2-q,\dots,K\}^2$ and let
+\[
+Q=\bigl(\{I,\dots,I+q-1\}\times\{J,\dots,J+q-1\}\bigr)\cap\Lambda
+\]
+be the block, clipped to the plot. For a local statistic $f$ of radius $h$ the
+\emph{block total} is $\widehat F=\sum_{c\in Q}f(c)$. Evaluating $\widehat F$
+requires $R$ on the block and on a frame of width $h$ around it (the \emph{halo},
+Fig.~\ref{fig:halo}), that is at most $(q+2h)^2$ distance evaluations.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/halo.pdf}
+\caption{How the halo works, for diagonal lines with $\ell=2$. (a) A patch of a
+recurrence plot and a sampled block; four of the five recurrent cells of the block
+lie on a diagonal line. (b) Analysed in isolation, the block sees only its own
+cells: the two lines that cross its border are reduced to single cells, which are
+counted as isolated, and the determinism of the block is $0.4$ instead of $0.8$.
+(c) Reading one more ring of cells (the halo) shows the neighbours of the border
+cells, so every cell of the block is classified as in the full plot. Halo cells
+are read but not counted: they belong to other blocks.}\label{fig:halo}
+\end{figure}
+
+\begin{theorem}[Design unbiasedness]\label{thm:unbiased}
+For every data set $x_1,\dots,x_K$, every $\varepsilon$, $w$, $q$ and every local
+statistic $f$,
+\[
+\mathbb E\,\widehat F=\frac{q^2}{(K+q-1)^2}\,F ,
+\]
+where the expectation is over the random corner only.
+\end{theorem}
+\begin{proof}
+For $a\in[K]$, the set of $I\in\{2-q,\dots,K\}$ with $I\le a\le I+q-1$ is
+$\{a-q+1,\dots,a\}$, which has exactly $q$ elements, all of them admissible because
+$a-q+1\ge 2-q$ and $a\le K$. Hence each $c\in\Lambda$ belongs to $Q$ for exactly
+$q^2$ of the $(K+q-1)^2$ corners, and
+$\mathbb E\,\widehat F=\sum_{c\in\Lambda}f(c)\,\mathbb P(c\in Q)$.
+\end{proof}
+
+No assumption is made on the data: the statement holds for noise, for chaotic and
+for non-stationary series alike, and for every block size, including $q=1$. The
+block size therefore affects only the variance and the cost of the estimator. The
+two ingredients are the halo, which makes the classification of a cell inside a
+block identical to its classification in the full plot, and the extended range of
+corners, which gives every cell the same inclusion probability. (Drawing the
+corner from $\{1,\dots,K-q+1\}$ instead under-represents the cells within $q$ of
+the border of the plot and leaves a relative bias of order $q/K$.)
+
+Now draw $n$ corners independently and let $\widehat F_s,\widehat G_s$ be the block
+totals of two local statistics with totals $F$ and $G\ne 0$. The
+\emph{ratio-of-sums} estimator of $\theta=F/G$ is
+\begin{equation}\label{eq:ros}
+\widehat\theta_n=\frac{\sum_{s=1}^n\widehat F_s}{\sum_{s=1}^n\widehat G_s},
+\qquad
+\widehat\sigma_n^2=\frac{n}{n-1}\,
+\frac{\sum_{s=1}^n(\widehat F_s-\widehat\theta_n\widehat G_s)^2}{\bigl(\sum_{s=1}^n\widehat G_s\bigr)^2}.
+\end{equation}
+
+\begin{corollary}[Consistency, normality, standard error]\label{cor:clt}
+Let $Z=\widehat F-\theta\,\widehat G$ and $g=\mathbb E\,\widehat G$. As $n\to\infty$,
+with the data fixed,
+\[
+\widehat\theta_n\to\theta\ \text{almost surely},\qquad
+\sqrt n\,(\widehat\theta_n-\theta)\Rightarrow\mathcal N\bigl(0,\operatorname{Var}(Z)/g^2\bigr),\qquad
+n\,\widehat\sigma_n^2\to\operatorname{Var}(Z)/g^2\ \text{almost surely}.
+\]
+Hence $\widehat\theta_n\pm z_{1-\delta/2}\,\widehat\sigma_n$ is an asymptotic
+$1-\delta$ confidence interval for the full-plot value $\theta$.
+\end{corollary}
+\begin{proof}
+The pairs $(\widehat F_s,\widehat G_s)$ are independent, identically distributed
+and bounded, and by Theorem~\ref{thm:unbiased}
+$\mathbb E\,\widehat F/\mathbb E\,\widehat G=F/G=\theta$. The strong law gives the
+first claim. Since $\mathbb E Z=0$,
+$\widehat\theta_n-\theta=\bar Z_n/\bar G_n$ with $\bar G_n\to g$, and the central
+limit theorem with Slutsky's lemma gives the second. The third follows from the
+strong law applied to $\widehat F^2$, $\widehat F\widehat G$ and $\widehat G^2$.
+\end{proof}
+
+With $(F,G)$ equal to $(A_{\mathrm d},B)$, $(A_{\mathrm v},B)$,
+$(A_{\mathrm d},N_{\mathrm d})$ and $(A_{\mathrm v},N_{\mathrm v})$ this gives
+estimators of DET, LAM, $L$ and TT; the recurrence rate is estimated without bias
+by $\widehat{\mathrm{RR}}=(K+q-1)^2\,\overline{\widehat B}/(q^2K^2)$. The
+estimator \eqref{eq:ros} has the usual ratio bias of order $1/n$
+\cite{cochran1977}, negligible against its standard error of order $n^{-1/2}$.
+
+A non-asymptotic statement is also available for the quantifiers that are
+proportions.
+
+\begin{proposition}[Finite-sample bound]\label{prop:hoeffding}
+Let $0\le f\le g$ pointwise with $g\le 1$ (as for DET and LAM, where $g=R$), and
+let $\tilde\rho=\mathbb E\,\widehat G/q^2=G/(K+q-1)^2$. For every $t\in(0,1]$,
+\[
+\mathbb P\bigl(|\widehat\theta_n-\theta|\ge t\bigr)\le 3\exp\bigl(-n\,t^2\tilde\rho^{\,2}/8\bigr).
+\]
+In particular $n\ge 8\log(3/\delta)/(t\tilde\rho)^2$ blocks, that is at most
+$8\,(q+2h)^2\log(3/\delta)/(t\tilde\rho)^2$ distance evaluations, give
+$|\widehat\theta_n-\theta|<t$ with probability at least $1-\delta$.
+\end{proposition}
+\begin{proof}
+Here $0\le\widehat F\le\widehat G\le q^2$ and $\theta\in[0,1]$, so
+$Z=\widehat F-\theta\widehat G\in[-q^2,q^2]$ and $\mathbb EZ=0$. On the event
+$\{|\bar Z_n|<t\,q^2\tilde\rho/2\}\cap\{\bar G_n>q^2\tilde\rho/2\}$ we have
+$|\widehat\theta_n-\theta|=|\bar Z_n|/\bar G_n<t$. By Hoeffding's inequality
+\cite{hoeffding1963} the complements have probabilities at most
+$2\exp(-n t^2\tilde\rho^{\,2}/8)$ and $\exp(-n\tilde\rho^{\,2}/2)\le\exp(-nt^2\tilde\rho^{\,2}/8)$.
+\end{proof}
+
+For DET and LAM, $\tilde\rho=\mathrm{RR}\,K^2/(K+q-1)^2$, which tends to the
+recurrence rate when $q\ll K$. The bound is crude (the confidence interval of
+Corollary~\ref{cor:clt} is much tighter in practice) but it makes one point
+rigorous: \emph{the work needed to reach a given accuracy with respect to the
+full-plot value does not depend on the length of the series}.
+
+% ---------------------------------------------------------------------------
+\section{The truncation law of isolated blocks}\label{sec:truncation}
+
+The original statistical RQA \cite{froguel2022} analyses each sampled block as a
+small recurrence plot of its own: lines are cut at the border of the block. We now
+compute exactly what this does. Let $\widetilde A_e(i,j)$ be the number of cells of
+the block with corner $(i,j)$ that lie on an \emph{in-block} line of direction $e$
+and length at least $\ell$, an in-block line being a maximal run of recurrent cells
+inside the block.
+
+To avoid boundary terms we state the result for a plot with periodic indexing
+($R(a+K,b)=R(a,b+K)=R(a,b)$, all $K^2$ corners allowed, blocks never clipped) in
+which every line is shorter than $K-q$. For an ordinary plot the same computation
+applies verbatim to every cell at distance at least $q$ from the border, so the
+identities below hold up to a relative error of order $q/K$.
+
+\begin{theorem}[Truncation law]\label{thm:truncation}
+Let $q\ge\ell$. With periodic indexing,
+\begin{align}
+\sum_{i,j}\widetilde A_{\mathrm d}(i,j)&=q^2A_{\mathrm d}-\ell(\ell-1)\bigl[(2q-2\ell+1)\,N_{\mathrm d}+A_{\mathrm d}\bigr],\label{eq:trunc-d}\\
+\sum_{i,j}\widetilde A_{\mathrm v}(i,j)&=q^2A_{\mathrm v}-\ell(\ell-1)\,q\,N_{\mathrm v},\label{eq:trunc-v}
+\end{align}
+while $\sum_{i,j}\widetilde B(i,j)=q^2B$. Consequently the isolated-block ratio of
+sums converges, as $n\to\infty$, to
+\begin{equation}\label{eq:law}
+\mathrm{DET}\Bigl[1-\frac{\ell(\ell-1)}{q^2}\Bigl(\frac{2q-2\ell+1}{L}+1\Bigr)\Bigr]
+\qquad\text{and}\qquad
+\mathrm{LAM}\Bigl[1-\frac{\ell(\ell-1)}{q\,\mathrm{TT}}\Bigr].
+\end{equation}
+\end{theorem}
+\begin{proof}
+An in-block line is contained in a line of the plot, so a cell with $m_e(c)<\ell$
+is never counted. Fix a recurrent cell $c$ with $m=m_e(c)\ge\ell$, and let $p$ and
+$p'=m-p+1$ be its positions counted from the first and from the last cell of its
+line. The $q^2$ blocks that contain $c$ correspond to the positions
+$(u,v)\in[q]^2$ of $c$ inside the block. We count the positions at which $c$ is
+\emph{lost}, i.e.\ at which its in-block line is shorter than $\ell$.
+
+\emph{Diagonal lines.} The diagonal of the block through $(u,v)$ has length
+$\lambda=q-|u-v|$ and $c$ is its $t$-th cell, $t=\min(u,v)$; put $t'=\lambda-t+1$.
+The in-block line through $c$ consists of the cells of the line whose position
+lies in $[\max(1,p-t+1),\min(m,p+t'-1)]$.
+
+(i) If $\lambda<\ell$ the cell is lost. There are two block diagonals of each
+length $r<q$, with $r$ cells each, hence $2\sum_{r=1}^{\ell-1}r=\ell(\ell-1)$ such
+positions.
+
+(ii) Let $\lambda\ge\ell$. If the block cuts the line on neither side the in-block
+line is the whole line, of length $m\ge\ell$; if it cuts it on both sides the
+in-block line is the whole block diagonal, of length $\lambda\ge\ell$. If it cuts
+only the head of the line, the in-block line has length $p'+t-1$, which is smaller
+than $\ell$ exactly when $t\le\ell-p'$. Conversely, when $1\le t\le\ell-p'$ the
+head is indeed cut ($t\le \ell-m+p-1\le p-1$) and the tail is not
+($p'+t-1\le\ell-1<\lambda$). Each of the $2(q-\ell)+1$ block diagonals of length at
+least $\ell$ has exactly one cell with a given index $t\le\ell-1$, so the head
+contributes $(2q-2\ell+1)\max(0,\ell-p')$ positions and, by symmetry, the tail
+contributes $(2q-2\ell+1)\max(0,\ell-p)$. The two events are disjoint: together
+they would give $\lambda+1=t+t'\le 2\ell-m-1\le\ell-1$.
+
+Summing over the $m$ cells of the line,
+$\sum_{p'=1}^{m}\max(0,\ell-p')=\ell(\ell-1)/2$ because $m\ge\ell$, so a line of
+length $m\ge\ell$ loses $m\,\ell(\ell-1)+(2q-2\ell+1)\,\ell(\ell-1)$ positions.
+Summing over the lines of length at least $\ell$ gives \eqref{eq:trunc-d}.
+
+\emph{Vertical lines.} The column of the block through $c$ always has length
+$q\ge\ell$, so case (i) does not occur, and for each row index $t$ there are $q$
+positions (one per column). The same argument gives
+$q\,[\max(0,\ell-p')+\max(0,\ell-p)]$ lost positions per cell and
+$q\,\ell(\ell-1)$ per line, which is \eqref{eq:trunc-v}.
+
+Finally \eqref{eq:law} follows from the strong law, since with periodic indexing
+each corner is equally likely, and from $L=A_{\mathrm d}/N_{\mathrm d}$,
+$\mathrm{TT}=A_{\mathrm v}/N_{\mathrm v}$.
+\end{proof}
+
+For $q\gg\ell$ the law reads
+\begin{equation}\label{eq:law-simple}
+\frac{\mathrm{DET}_{\rm iso}(q)-\mathrm{DET}}{\mathrm{DET}}\simeq-\frac{2\ell(\ell-1)}{q\,L},
+\qquad
+\frac{\mathrm{LAM}_{\rm iso}(q)-\mathrm{LAM}}{\mathrm{LAM}}=-\frac{\ell(\ell-1)}{q\,\mathrm{TT}} .
+\end{equation}
+The error is negative, decays as $q^{-1}$, and depends on the system only through
+the mean line length. For $\ell=2$ it is $-4/(qL)$ and $-2/(q\,\mathrm{TT})$: every
+line that crosses the border of a block can lose one end cell, a block has $4q$
+border cells that cut diagonals and $2q$ that cut verticals, and $1/L$, $1/\mathrm{TT}$ are the numbers of lines per cell that lies on a line.
+
+The original estimator is not the ratio of sums but the average of the per-block
+quantifiers, which adds a second term.
+
+\begin{proposition}[Mean of ratios]\label{prop:mor}
+Let $(\widetilde A,\widetilde B)$ be the counts of a random block and
+$r=\widetilde A/\widetilde B$ on $\{\widetilde B>0\}$. Then
+\[
+\mathbb E\bigl[r\mid\widetilde B>0\bigr]
+=\frac{\mathbb E\,\widetilde A}{\mathbb E\,\widetilde B}
+-\frac{\operatorname{Cov}\bigl(r,\widetilde B\mid\widetilde B>0\bigr)}{\mathbb E\bigl[\widetilde B\mid\widetilde B>0\bigr]} .
+\]
+\end{proposition}
+\begin{proof}
+On $\{\widetilde B>0\}$, $\widetilde A=r\widetilde B$, and $\widetilde A=0$ when
+$\widetilde B=0$. Hence
+$\mathbb E[\widetilde A\mid\widetilde B>0]/\mathbb E[\widetilde B\mid\widetilde B>0]=\mathbb E\widetilde A/\mathbb E\widetilde B$
+and
+$\mathbb E[\widetilde A\mid\widetilde B>0]=\mathbb E[r\mid\widetilde B>0]\,\mathbb E[\widetilde B\mid\widetilde B>0]+\operatorname{Cov}(r,\widetilde B\mid\widetilde B>0)$.
+\end{proof}
+
+The covariance term does not shrink when more blocks are drawn. It vanishes when
+the quantifier of a block is uncorrelated with its number of recurrent points and
+is large when the plot is heterogeneous (dense patches with long lines next to
+sparse patches), which is the situation of non-stationary and long-memory series.
+
+\begin{corollary}[Error budget of the original estimator]\label{cor:budget}
+Let $\widehat D_n$ be the average of $n$ per-block determinisms (blocks without
+recurrent points being discarded). Up to the boundary term of order $q/K$,
+\begin{gather*}
+\mathbb E\bigl(\widehat D_n-\mathrm{DET}\bigr)^2
+=\bigl(\beta_{\rm tr}+\beta_{\rm het}\bigr)^2+\frac{\operatorname{Var}(r)}{n},\\
+\beta_{\rm tr}=-\mathrm{DET}\,\frac{\ell(\ell-1)}{q^2}\Bigl(\frac{2q-2\ell+1}{L}+1\Bigr),
+\qquad
+\beta_{\rm het}=-\frac{\operatorname{Cov}(r,\widetilde B)}{\mathbb E\,\widetilde B},
+\end{gather*}
+with $\operatorname{Var}(r)\le 1/4$, and the same holds for the laminarity with
+$\beta_{\rm tr}=-\mathrm{LAM}\,\ell(\ell-1)/(q\,\mathrm{TT})$.
+\end{corollary}
+
+This accounts for the empirical findings of \cite{froguel2022}:
+\begin{enumerate}
+\item \emph{The method always underestimates.} $\beta_{\rm tr}<0$.
+\item \emph{The error decays as a power law in $q$, similarly for all systems.}
+$\beta_{\rm tr}\propto q^{-1}$ with a prefactor $2\ell(\ell-1)/L$ or
+$\ell(\ell-1)/\mathrm{TT}$ that involves only the mean line length.
+\item \emph{More samples help only up to a point.} The variance term decays as
+$1/n$ and the error saturates at the floor $|\beta_{\rm tr}+\beta_{\rm het}|$.
+\item \emph{With $n=\lfloor K/q\rfloor$ the error does not grow with $K$.} The
+bias terms do not depend on $K$ and the variance term is at most $q/(4K)(1+o(1))$,
+which decreases with $K$.
+\item \emph{Long-memory series need larger blocks.} $\beta_{\rm het}$ is driven by
+the heterogeneity of the plot at the scale of a block.
+\end{enumerate}
+The halo estimator of Section~\ref{sec:halo} removes $\beta_{\rm tr}$ and
+$\beta_{\rm het}$ altogether.
+
+% ---------------------------------------------------------------------------
+\section{Estimation to a prescribed tolerance}\label{sec:tolerance}
+
+Because the standard error is available from the sample itself, the number of
+blocks need not be fixed in advance. Algorithm~\ref{alg:adaptive} draws blocks in
+batches that double the sample and stops as soon as the confidence half-width of
+every requested quantifier is below the tolerance.
+
+\begin{algorithm}[t]
+\caption{Statistical RQA to tolerance $t$ with confidence $1-\delta$}\label{alg:adaptive}
+\begin{algorithmic}[1]
+\Require series $x$, threshold $\varepsilon$, block size $q$, initial sample $n_0$, targets $\theta^{(1)},\dots,\theta^{(m)}$
+\State draw $n_0$ blocks with halo; $k\gets1$
+\Loop
+  \State compute $\widehat\theta^{(r)}_n$ and $\widehat\sigma^{(r)}_n$ from \eqref{eq:ros} for $r=1,\dots,m$
+  \State $z_k\gets\Phi^{-1}\bigl(1-\delta/(2k(k+1)m)\bigr)$
+  \If{$z_k\,\widehat\sigma^{(r)}_n\le t$ for all $r$} \Return $\widehat\theta_n$, $z_k\widehat\sigma_n$ \EndIf
+  \State draw $n$ further blocks (doubling the sample); $k\gets k+1$
+\EndLoop
+\end{algorithmic}
+\end{algorithm}
+
+Since $\sum_{k\ge1}1/(k(k+1))=1$, the levels spent over all looks and all targets
+add up to $\delta$; under the normal approximation of Corollary~\ref{cor:clt} at
+each look, the probability that some reported interval misses the full-plot value
+is therefore at most $\delta$. A relative tolerance is obtained by replacing $t$
+with $t\,|\widehat\theta_n|$. The procedure stops after about
+$(z\,\sigma/t)^2$ blocks, where $\sigma^2=\operatorname{Var}(Z)/g^2$ is a property of the plot at
+the scale $q$; by Proposition~\ref{prop:hoeffding} this number is bounded
+independently of $K$.
+
+\begin{remark}[How many blocks are worth drawing]\label{rem:floor}
+The full-plot quantifier is itself a statistic of a finite series. For a
+stationary, sufficiently mixing process it fluctuates around its limit by an
+amount of order $K^{-1/2}$, because the double sum over the plot is a
+$U$-statistic of degree two \cite{denker1983,borovkova2001}. A tolerance much
+below $K^{-1/2}$ resolves the full-plot value more finely than that value resolves
+the underlying system. A number of blocks proportional to $K$ already matches the
+statistical precision of the full plot, which requires $K^2$ evaluations.
+\end{remark}
+
+% ---------------------------------------------------------------------------
+\section{Population values and closed forms}\label{sec:population}
+
+Let $(x_t)$ be stationary and ergodic and let $(x'_t)$ be an independent copy. For
+$k\ge1$ put
+\[
+c_k=\mathbb P\bigl(d(x_s,x'_s)\le\varepsilon,\ s=1,\dots,k\bigr),\qquad
+v_k=\mathbb P\bigl(d(x_s,x'_1)\le\varepsilon,\ s=1,\dots,k\bigr),
+\]
+the probabilities of $k$ consecutive recurrences along a diagonal and along a
+vertical far from the main diagonal. $c_1=v_1$ is the recurrence rate, and $c_k$
+is the correlation sum of the $k$-dimensional delay vectors in the maximum norm
+\cite{grassberger1983}. A cell starts a line of length at least $\ell$ with
+probability $c_\ell-c_{\ell+1}$, and a line of length exactly $l$ has density
+$c_l-2c_{l+1}+c_{l+2}$. Summing $l\,(c_l-2c_{l+1}+c_{l+2})$ over $l<\ell$ telescopes
+to $c_1-\ell c_\ell+(\ell-1)c_{\ell+1}$, so that
+\begin{equation}\label{eq:population}
+\mathrm{DET}_\infty=\frac{\ell\,c_\ell-(\ell-1)\,c_{\ell+1}}{c_1},\qquad
+L_\infty=\frac{\ell\,c_\ell-(\ell-1)\,c_{\ell+1}}{c_\ell-c_{\ell+1}},
+\end{equation}
+and likewise for $\mathrm{LAM}_\infty$ and $\mathrm{TT}_\infty$ with $v_k$ in place
+of $c_k$.
+
+\paragraph{White noise.} For independent $x_t$ the cells of a diagonal involve
+disjoint pairs of points, so $c_k=\rho^k$ with $\rho=c_1$, and
+\begin{equation}\label{eq:noise-det}
+\mathrm{DET}_\infty=\rho^{\ell-1}\bigl(\ell-(\ell-1)\rho\bigr),\qquad
+L_\infty=\frac{\ell-(\ell-1)\rho}{1-\rho}.
+\end{equation}
+The cells of a vertical share a point, and $v_k=\mathbb E\bigl[\mu(B_\varepsilon(x))^k\bigr]$
+where $\mu$ is the distribution of $x_t$. For the uniform distribution on $[0,1]$
+and $\varepsilon\le1/2$,
+\begin{equation}\label{eq:noise-v}
+v_k=(1-2\varepsilon)(2\varepsilon)^k+\frac{2\bigl((2\varepsilon)^{k+1}-\varepsilon^{k+1}\bigr)}{k+1}.
+\end{equation}
+Combined with \eqref{eq:law-simple}, the relative truncation error of the
+determinism of white noise for $\ell=2$ is $-4(1-\rho)/\bigl(q\,(2-\rho)\bigr)$:
+close to $-2/q$ for small $\rho$, whatever the distribution of the noise.
+
+\paragraph{Chaotic systems.} In the scaling regime
+$c_k\approx C\,\varepsilon^{D_2}e^{-k\,\tau K_2}$, with $D_2$ the correlation
+dimension, $K_2$ the correlation entropy and $\tau$ the sampling time
+\cite{grassberger1983,thiel2004}. Writing $\gamma=e^{-\tau K_2}$,
+\eqref{eq:population} gives the heuristic
+$\mathrm{DET}_\infty\approx\gamma^{\ell-1}(\ell-(\ell-1)\gamma)$ and
+$L_\infty\approx(\ell-(\ell-1)\gamma)/(1-\gamma)$, the same expressions as for
+noise with $\gamma$ in the role of $\rho$. These hold only for $\varepsilon$ small
+enough for the scaling regime and are not used in the results above.
