@@ -52,7 +52,7 @@ def by(rows, key):
 
 def style_handles(fig, entries):
     """Legend for estimator styles, in neutral ink, below the panels."""
-    handles = [plt.Line2D([], [], color=MUTED, **spec) for _, spec in entries]
+    handles = [plt.Line2D([], [], **{"color": MUTED, **spec}) for _, spec in entries]
     return fig.legend(handles, [name for name, _ in entries], loc="upper center", ncol=len(entries),
                       bbox_to_anchor=(0.5, -0.02))
 
@@ -238,6 +238,32 @@ def fig_halo():
     fig.savefig(OUT / "halo.pdf"); plt.close(fig)
 
 
+def fig_entropy_bounds():
+    rows = load("entropy_bounds.csv")
+    fig, axes = plt.subplots(1, 3, figsize=(7.4, 2.9))
+    for ax, sysname in zip(axes, ("noise", "logistic", "lorenz")):
+        rs = [r for r in rows if r["system"] == sysname]
+        c = COLORS[sysname]
+        n = [r["n"] for r in rs]
+        ax.fill_between(n, [r["lower"] for r in rs], [r["upper"] for r in rs], color=c, alpha=0.15, lw=0)
+        ax.plot(n, [r["upper"] for r in rs], color=c, ls="-")
+        ax.plot(n, [r["lower"] for r in rs], color=c, ls="--")
+        ax.axhline(rs[0]["exact"], color=INK, lw=0.8, ls=":")
+        sm = [r for r in rs if r["evals"] > 0]
+        for key in ("lower", "upper"):
+            ax.errorbar([r["n"] for r in sm], [r[f"{key}_s"] for r in sm], yerr=[2 * r[f"{key}_se"] for r in sm],
+                        ls="none", marker=MARKERS[sysname], color=c, mfc="white", mew=1.1, elinewidth=0.8)
+        ax.set_title(LABELS[sysname], fontsize=9, loc="left")
+        ax.set_xlabel("depth $n$")
+        ax.set_xlim(2, {"noise": 10, "logistic": 24, "lorenz": 60}[sysname])
+    axes[0].set_ylabel("line-length entropy")
+    style_handles(fig, [("upper bound", dict(ls="-")), ("lower bound", dict(ls="--")),
+                        ("exact value", dict(ls=":", color=INK)),
+                        ("from sampled blocks (bars: 2 s.e.)", dict(marker="o", ls="none", mfc="white"))])
+    fig.tight_layout()
+    fig.savefig(OUT / "entropy_bounds.pdf"); plt.close(fig)
+
+
 def fig_benchmark(threads=16):
     rows = [r for r in load(f"compare_rma_t{threads}.csv") if r["K"] == 100000.0]
     series = [("RMA.jl", 1.0, "RecurrenceMicrostatesAnalysis.jl", dict(color="#f47230", marker="s", ls="-")),
@@ -293,7 +319,7 @@ def fig_benchmark_1():
 
 if __name__ == "__main__":
     for f in (fig_halo, fig_truncation_law, fig_error_vs_q, fig_error_vs_n, fig_error_vs_K, fig_cost,
-              fig_efficiency, fig_colored, fig_benchmark, fig_benchmark_1, fig_gpu):
+              fig_efficiency, fig_colored, fig_benchmark, fig_benchmark_1, fig_gpu, fig_entropy_bounds):
         try:
             f(); print("ok  ", f.__name__)
         except FileNotFoundError as e:

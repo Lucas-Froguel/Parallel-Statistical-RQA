@@ -42,7 +42,13 @@ makes the block counts exactly unbiased for any data and any block size, which
 yields consistent estimators of the recurrence rate, determinism, laminarity, mean
 line length and trapping time, with standard errors. Third, we turn the standard
 error into a stopping rule that returns the quantifiers to a prescribed tolerance
-at a cost that does not depend on $K$. Numerical experiments on noise, the
+at a cost that does not depend on $K$. Fourth, we ask what bounded
+neighbourhoods can know about quantifiers that are not local. The line-length
+histogram is the second difference of window counts, which are local; from the
+counts of windows of at most $n+2$ cells we obtain an interval that provably
+contains the line-length entropy, whose width decays at the entropy rate of the
+series, while the longest line cannot be estimated by any algorithm that reads
+fewer than about $K/\sqrt{\log K}$ cells. Numerical experiments on noise, the
 logistic map, the Lorenz system and coloured noise confirm the predictions. A GPU
 implementation evaluates about $9\times10^{10}$ cells of the plot per second on a
 laptop.
@@ -73,10 +79,15 @@ unbiased and gives confidence intervals. Section~\ref{sec:truncation} derives th
 bias of the original method in closed form and explains its empirical behaviour.
 Section~\ref{sec:tolerance} gives an algorithm that reaches a prescribed
 tolerance. Section~\ref{sec:population} lists closed forms for stationary
-processes. Section~\ref{sec:experiments} reports numerical experiments, and
+processes. Section~\ref{sec:nonlocal} turns to quantifiers that are not local and
+bounds what microstates of a given size determine about them, and
+Section~\ref{sec:estimability} characterises the quantifiers that can be estimated
+at a cost independent of $K$. Section~\ref{sec:experiments} reports numerical
+experiments, and
 Section~\ref{sec:gpu} a GPU implementation.
 
 \input{theory}
+\input{nonlocal}
 \input{experiments}
 
 \section*{Code and data availability}

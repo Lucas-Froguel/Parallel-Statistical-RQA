@@ -1,0 +1,252 @@
+% ---------------------------------------------------------------------------
+\section{What local states can know: non-local quantifiers}\label{sec:nonlocal}
+
+The quantifiers of Section~\ref{sec:setting} look at a bounded neighbourhood of a
+cell. Others do not: the entropy of the line-length distribution and the longest
+line depend on lines of every length. This section shows how far bounded
+neighbourhoods determine them. We treat diagonal lines; vertical lines are
+handled in the same way.
+
+\subsection{Windows and lines}
+
+For $k\ge1$ let the \emph{window count} $W_k$ be the number of cells $c\in\Lambda$
+such that $R(c+se)=1$ for $s=0,\dots,k-1$, $e=(1,1)$: the number of windows of $k$
+consecutive recurrent cells along the diagonals. It is the total of a local
+statistic of radius $k-1$, so by Theorem~\ref{thm:unbiased} blocks read with a
+halo of $k-1$ cells estimate it without bias. Let $N_k=\sum_{l\ge k}P(l)$ be the
+number of lines of length at least $k$.
+
+\begin{lemma}[Windows and lines]\label{lem:windows}
+For every plot and every $k\ge1$,
+\[
+W_k=\sum_{l\ge k}(l-k+1)\,P(l),\qquad N_k=W_k-W_{k+1},\qquad P(k)=W_k-2W_{k+1}+W_{k+2}.
+\]
+Consequently $A_{\mathrm d}=\ell\,W_\ell-(\ell-1)W_{\ell+1}$ and
+\[
+\mathrm{DET}=\frac{\ell\,W_\ell-(\ell-1)\,W_{\ell+1}}{W_1},\qquad
+L=\frac{\ell\,W_\ell-(\ell-1)\,W_{\ell+1}}{W_\ell-W_{\ell+1}} .
+\]
+\end{lemma}
+\begin{proof}
+Every window of length $k$ lies in exactly one line, and a line of length $l\ge k$
+contains $l-k+1$ of them. The other identities are differences of the first, and
+$A_{\mathrm d}=\sum_{l\ge\ell}l\,P(l)=W_\ell+(\ell-1)N_\ell$.
+\end{proof}
+
+The window counts and the line-length histogram thus carry the same information,
+and every diagonal quantifier is a function of the sequence $(W_k)_{k\ge1}$. We
+call a quantifier \emph{$n$-local} if it is a function of $W_1,\dots,W_n$, that is
+of the distribution of diagonal microstates of size $n$. The recurrence rate is
+$1$-local, $\mathrm{DET}$ and $L$ are $(\ell+1)$-local, and $P(l)$ is
+$(l+2)$-local. The sample entropy \cite{richman2000} with template length $m$ and
+tolerance $\varepsilon$ in the maximum norm is $-\ln(W_{m+1}/W_m)$ up to boundary
+conventions, hence $(m+1)$-local: it is estimated by the method of
+Section~\ref{sec:halo} at a cost that does not depend on $K$. In the stationary
+setting of Section~\ref{sec:population}, $W_k/K^2\to c_k$.
+
+\subsection{Certified bounds for the line-length entropy}
+
+Let $\pi_l=P(l)/N_\ell$, $l\ge\ell$, be the distribution of the lengths of the
+lines of length at least $\ell$, and
+$\mathrm{ENTR}=-\sum_{l\ge\ell}\pi_l\ln\pi_l$ its entropy. No finite number of
+window counts determines it. They do, however, confine it to an interval. Write
+$H_b(p)=-p\ln p-(1-p)\ln(1-p)$ and $g(\mu)=\mu\ln\mu-(\mu-1)\ln(\mu-1)$ for
+$\mu>1$, $g(1)=0$.
+
+\begin{theorem}[Entropy sandwich]\label{thm:sandwich}
+For every plot and every $n\ge\ell$ (the last term being zero when $N_{n+1}=0$),
+\begin{equation}\label{eq:sandwich}
+E_n\le\mathrm{ENTR}\le E_n+\frac{N_{n+1}}{N_\ell}\;g\Bigl(\frac{W_{n+1}}{N_{n+1}}\Bigr),
+\qquad
+E_n=\sum_{l=\ell}^{n}\frac{N_l}{N_\ell}\,H_b\Bigl(1-\frac{N_{l+1}}{N_l}\Bigr).
+\end{equation}
+Both bounds are functions of $W_\ell,\dots,W_{n+2}$ only. $E_n$ is the entropy of
+the lengths censored at $n+1$; it is non-decreasing in $n$ and equals
+$\mathrm{ENTR}$ once $n$ reaches the longest line. The upper bound is
+non-increasing in $n$, and is attained if and only if the lengths exceeding $n$
+are geometrically distributed.
+\end{theorem}
+\begin{proof}
+Let $X$ be the length of a line drawn uniformly among the lines of length at
+least $\ell$, so that $\mathbb P(X\ge l)=N_l/N_\ell$. Revealing $X$ by
+asking successively whether $X=l$ given $X\ge l$, the chain rule gives
+$H(X)=\sum_{l\ge\ell}\mathbb P(X\ge l)\,H_b(\eta_l)$ with
+$\eta_l=\mathbb P(X=l\mid X\ge l)=1-N_{l+1}/N_l$. Stopping the
+questions after $l=n$,
+\[
+H(X)=E_n+\mathbb P(X>n)\,H\bigl(X-n\mid X>n\bigr),
+\]
+and $E_n=H(\min(X,n+1))$. The conditional entropy is non-negative, which is
+the lower bound. Given $X>n$, $X-n$ takes values in $\{1,2,\dots\}$
+and has mean $\sum_{l>n}(l-n)P(l)/N_{n+1}=W_{n+1}/N_{n+1}$ by
+Lemma~\ref{lem:windows}. Among the distributions on the positive integers with
+mean $\mu$ the geometric one has the largest entropy, equal to $g(\mu)$, and it is
+the only maximiser; this is the upper bound and its case of equality. The upper
+bound for $n$ is the largest entropy of a histogram with the given
+$W_\ell,\dots,W_{n+2}$; these constraints are nested, so it does not increase
+with $n$.
+\end{proof}
+
+The interval \eqref{eq:sandwich} holds for the full-plot entropy of the given
+series, without any assumption, and its end points are continuous functions of
+window counts that block sampling estimates without bias. Sampling therefore
+returns a \emph{certified interval} for a quantifier that it cannot estimate
+directly. The width of the interval is exactly the information that microstates
+of size $n+2$ do not contain: how the lines longer than $n$ are distributed, given
+their number and their mean length.
+
+In the stationary setting let $h_k=-\ln(c_{k+1}/c_k)$, so that
+$e^{-h_k}$ is the probability that a window of $k$ recurrences extends by one
+cell. Then $W_{n+1}/N_{n+1}\to1/(1-e^{-h_{n+1}})$ and the width of the interval
+tends to
+\begin{equation}\label{eq:gap}
+G_n=\frac{c_{n+1}\,H_b\bigl(e^{-h_{n+1}}\bigr)}{c_\ell-c_{\ell+1}} .
+\end{equation}
+It decays as $c_{n+1}$, that is as $e^{-nh}$ when $h_k\to h$. The size of the
+microstates needed for a width $t$ is therefore of order $\ln(1/t)/h$: \emph{the
+depth at which local states determine the line statistics is inversely
+proportional to the entropy rate per sample}.
+
+\subsection{Entropy convergence}
+
+The numbers $h_k$ are increments of the order-two R\'enyi block entropies
+$-\ln c_k$, and their limit, when it exists, is the entropy rate that the diagonal
+lines measure \cite{thiel2004}. How fast they converge is the question of how
+much memory the process has, in the sense of the entropy-convergence hierarchy of
+\cite{crutchfield2003}. Two cases are explicit.
+
+\begin{proposition}[Independent and Markov series]\label{prop:markov}
+(a) If the $x_t$ are independent, $h_k=-\ln\rho$ for every $k$.
+(b) Let $x_t$ be a stationary Markov chain on a finite set with transition matrix
+$P$, irreducible and aperiodic, with stationary distribution $\pi$, and let
+$\varepsilon$ be smaller than the distance between any two states. Then
+\[
+c_k=(\pi\circ\pi)^{\!\top}Q^{\,k-1}\mathbf 1,\qquad Q=P\circ P,
+\]
+where $\circ$ is the entrywise product, and $h_k=-\ln\lambda_1+O(r^k)$ for every
+$r>|\lambda_2|/\lambda_1$, where $\lambda_1$ is the Perron root of $Q$ and
+$\lambda_2$ its second largest eigenvalue in modulus.
+\end{proposition}
+\begin{proof}
+(a) is the remark preceding \eqref{eq:noise-det}. (b) Two independent copies
+agree on $k$ consecutive steps with probability $\sum_w p(w)^2$, the sum running
+over the words $w$ of length $k$, and
+$p(w)^2=\pi_{w_1}^2\prod_tP_{w_tw_{t+1}}^2$, which gives the formula. $Q$ has the
+zero pattern of $P$, hence is primitive, and by the Perron--Frobenius theorem
+$Q^{k}=\lambda_1^{k}\bigl(uv^{\top}+O(r^{k})\bigr)$ with positive vectors $u,v$.
+Thus $c_k=\lambda_1^{k-1}(a+O(r^k))$ with $a>0$, and the ratio $c_{k+1}/c_k$
+converges to $\lambda_1$ at the stated rate.
+\end{proof}
+
+The limit $-\ln\lambda_1$ is the order-two R\'enyi entropy rate of the chain
+\cite{rached2001}. For independent series a single cell already knows the whole
+line structure; for a Markov chain the missing information decays geometrically
+with the size of the microstate, at a rate set by the spectral gap of $Q$. For
+chaotic systems $h_k$ is in general not monotone, and for flows sampled at a
+small time step it converges slowly in $k$, because the convergence takes place
+in time $k\tau$ and not in the number of samples (Section~\ref{sec:experiments}).
+
+% ---------------------------------------------------------------------------
+\section{Which quantifiers can be estimated at a cost independent of $K$?}\label{sec:estimability}
+
+Proposition~\ref{prop:hoeffding} shows that DET and LAM can be estimated to a
+given accuracy with a number of distance evaluations that does not depend on the
+length of the series. We now ask which quantifiers share this property. The
+natural setting is the query model of property testing \cite{goldreich1998}: an
+algorithm may read any cell $R(a,b)$, one distance evaluation per cell, choosing
+each cell at random and in view of the cells already read.
+
+\begin{definition}
+A quantifier $\Phi$ is \emph{estimable on a class $\mathcal C$ of series} if for
+every $t>0$ and $\delta\in(0,1)$ there are a number $m(t,\delta)$ and an algorithm
+that, for every $K$ and every series of length $K$ in $\mathcal C$, reads at most
+$m(t,\delta)$ cells and returns $\widehat\Phi$ with
+$\mathbb P(|\widehat\Phi-\Phi|\le t)\ge1-\delta$.
+\end{definition}
+
+\begin{theorem}[Local quantifiers are estimable]\label{thm:estimable}
+Let $f_1,\dots,f_r$ be local statistics of radius at most $h$ with values in
+$[0,1]$, let $\varphi_i=F_i/K^2$ be their densities, and let $\Phi=G(\varphi)$
+where $G$ is uniformly continuous on a set $U\subset[0,1]^r$: there is
+$u(t)>0$ with $|G(\varphi)-G(\varphi')|\le t$ whenever $\varphi,\varphi'\in U$ and
+$\max_i|\varphi_i-\varphi'_i|\le u(t)$. Then $\Phi$ is estimable on the class of
+series for which the closed $u(t)$-neighbourhood of $\varphi$ lies in $U$, with
+\[
+m(t,\delta)=(2h+1)^2\Bigl\lceil\frac{\ln(2r/\delta)}{2\,u(t)^2}\Bigr\rceil .
+\]
+\end{theorem}
+\begin{proof}
+Draw $n$ cells uniformly and independently (the design of Section~\ref{sec:halo}
+with $q=1$) and read each with its halo, $(2h+1)^2$ cells. The averages
+$\widehat\varphi_i$ of the $f_i$ are unbiased by Theorem~\ref{thm:unbiased}, and
+by Hoeffding's inequality and a union bound
+$\max_i|\widehat\varphi_i-\varphi_i|\le u(t)$ with probability at least
+$1-2r\,e^{-2nu(t)^2}$. On that event $\widehat\varphi\in U$ and
+$|G(\widehat\varphi)-\Phi|\le t$.
+\end{proof}
+
+For a ratio $G(a,b)=a/b$ with $a\le b$ and $b\ge\rho$ one can take
+$u(t)=t\rho/4$. Hence DET and LAM are estimable on the series with recurrence rate
+at least $\rho$, with $m=O(\ell^2\ln(1/\delta)/(t\rho)^2)$; $L$, TT and the sample
+entropy are estimable on the series whose line density is bounded below; and for
+each $n$ the two ends of the interval \eqref{eq:sandwich} are estimable, at a cost
+that grows with $n$ but not with $K$. The lower bound on $\rho$ cannot be
+dispensed with: no algorithm can locate a vanishing fraction of recurrent cells
+with a bounded number of queries.
+
+The longest line $L_{\max}$ is the standard example of the opposite behaviour.
+
+\begin{theorem}[The longest line is not estimable]\label{thm:lmax}
+Let $S\ge2$, $K\ge12$ even and $12\log_SK\le M\le K/4$. Consider series of length
+$K$ over an alphabet of $S$ symbols with the discrete metric, $\varepsilon<1$ and
+$w=1$. Any algorithm that returns, for every such series, a value within $M/4$ of
+$L_{\max}$ with probability at least $2/3$ reads at least $K/(12\sqrt M)$ cells
+on some series.
+\end{theorem}
+\begin{proof}
+Let $\mathbb P_0$ be the law of a series $x$ of independent uniform symbols. Let
+$\mathbb P_1$ be the law of the series obtained from such an $x$ by choosing $a$
+uniformly in $\{1,\dots,K/2-M\}$ and $b$ uniformly in $\{K/2+1,\dots,K-M+1\}$,
+independently of $x$, and setting $x_{b+s}:=x_{a+s}$ for $0\le s<M$. Under
+$\mathbb P_1$ the plot has a diagonal line of length at least $M$, so
+$L_{\max}\ge M$. Under $\mathbb P_0$ a given window of $l$ off-diagonal cells is
+recurrent with probability $S^{-l}$, so the expected number of windows of length
+$\lceil3\log_SK\rceil$ is at most $1/K$ and $L_{\max}\le M/4$ with probability at
+least $1-1/K$.
+
+Fix the internal randomness of an algorithm that reads at most $m$ cells; it is
+then a decision tree, and a path of the tree is an event that depends on $x$ only
+through the at most $2m$ indices it touches. Say that a path is \emph{hit} by
+$(a,b)$ if it touches both $a+s$ and $b+s$ for some $s<M$. Conditionally on
+$(a,b)$, the symbols of $x$ under $\mathbb P_1$ at a set of indices that contains
+no pair $\{a+s,b+s\}$ are independent and uniform, as under $\mathbb P_0$; hence a
+path that is not hit has the same probability under $\mathbb P_1(\cdot\mid a,b)$
+and under $\mathbb P_0$. It follows that the total variation distance between the
+laws of the output under $\mathbb P_0$ and $\mathbb P_1$ is at most the
+probability, under $\mathbb P_0$ and an independent $(a,b)$, that the path
+followed is hit. A pair of indices $i<j$ is of the form $\{a+s,b+s\}$ for at most
+$M$ of the at least $K^2/16$ values of $(a,b)$, and a path touches fewer than
+$2m^2$ pairs, so this probability is at most $32\,m^2M/K^2$.
+
+If the algorithm is correct with probability $2/3$ on every series, its output is
+at least $3M/4$ with probability at least $2/3$ under $\mathbb P_1$ and at most
+$1/3+1/K$ under $\mathbb P_0$. Hence $32\,m^2M/K^2\ge1/3-1/K\ge1/4$, and
+$m\ge K/(8\sqrt{2M})$.
+\end{proof}
+
+With $M$ of order $\log K$ the theorem says that telling a longest line of
+logarithmic length from one several times longer already requires a number of
+evaluations that grows almost linearly with $K$. The reason is the one that makes
+local quantifiers easy: $L_{\max}$ changes when a vanishing fraction of the cells
+changes, whereas a quantifier that is a continuous function of pattern densities
+does not. In the language of graph limits a recurrence plot is an ordered graph,
+the window counts are densities of ordered patterns, and
+Theorems~\ref{thm:estimable} and~\ref{thm:lmax} are the two sides of the familiar
+statement that the parameters that can be estimated from samples of bounded size
+are the continuous ones \cite{lovasz2006,beneliezer2021}. Recurrence
+quantifiers thus fall into three groups: local ones (RR, DET, LAM, $L$, TT,
+sample entropy), estimable at a cost independent of $K$; the line-length entropy,
+for which sampling yields a certified interval whose width is controlled by the
+depth $n$ and not by $K$; and extremal ones such as $L_{\max}$, which are not
+estimable. Whether the cost $O(1/(t\rho)^2)$ of Theorem~\ref{thm:estimable} for
+DET can be improved, and what the matching lower bound is, we leave open.

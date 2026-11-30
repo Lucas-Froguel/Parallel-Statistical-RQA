@@ -1,0 +1,61 @@
+\paragraph{Entropy convergence.} Table~\ref{tab:hk} lists
+$h_k=-\ln(W_{k+1}/W_k)$ computed from the exact histograms ($K=2\times10^4$). For
+white noise it is constant and equal to $-\ln\mathrm{RR}=1.661$, as in
+Proposition~\ref{prop:markov}(a). For the logistic map it settles within three or
+four steps, near $\ln2$ for the smaller threshold. For the Lorenz series, sampled
+every $0.05$ time units, it is still decreasing at $k=8$ and levels off near
+$0.1$ only around $k=12$. For a three-state Markov chain ($K=2\times10^5$) the
+measured values follow the formula of Proposition~\ref{prop:markov}(b) to within
+$2\times10^{-3}$; the exact values approach the limit $-\ln\lambda_1=0.8536$ with
+errors $1.4\times10^{-2}$, $7.3\times10^{-3}$, $2.6\times10^{-3}$,
+$7.3\times10^{-4}$ and $1.7\times10^{-4}$ at $k=1,3,5,7,9$, a ratio of about
+$0.5$ per step, against $|\lambda_2|/\lambda_1=0.522$.
+
+\begin{table}[t]
+\centering
+\caption{Entropy convergence: $h_k=-\ln(W_{k+1}/W_k)$ from the full plot.
+Missing entries have too few windows.}\label{tab:hk}
+\begin{tabular}{llcccccccc}
+\toprule
+system & $\varepsilon$ & $h_1$ & $h_2$ & $h_3$ & $h_4$ & $h_6$ & $h_8$ & $h_{10}$ & $h_{12}$\\
+\midrule
+noise & 0.1 & 1.661 & 1.661 & 1.661 & 1.664 & 1.698 & 1.669 & -- & --\\
+logistic & 0.1 & 0.682 & 0.614 & 0.621 & 0.639 & 0.636 & 0.634 & 0.634 & 0.644\\
+logistic & 0.02 & 0.828 & 0.700 & 0.664 & 0.663 & 0.676 & 0.680 & 0.683 & 0.678\\
+Lorenz & 0.1 & 0.314 & 0.318 & 0.250 & 0.211 & 0.150 & 0.108 & 0.098 & 0.094\\
+Lorenz & 0.02 & 1.127 & 0.545 & 0.394 & 0.324 & 0.223 & 0.149 & 0.117 & 0.110\\
+Markov chain & -- & 0.868 & 0.866 & 0.862 & 0.858 & 0.853 & 0.852 & 0.852 & --\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Bounds on the line-length entropy.} Figure~\ref{fig:entropy} shows the
+interval \eqref{eq:sandwich} against the depth $n$ ($K=2\times10^4$,
+$\varepsilon=0.1$, $\ell=2$). The exact entropy lies inside it for every $n$, as it
+must. The interval is narrower than $10^{-3}$ from $n=5$ for white noise
+($\mathrm{ENTR}=0.600$) and from $n=13$ for the logistic map ($1.503$); for the
+Lorenz series ($1.995$) it is $0.010$ wide at $n=50$. This is the ordering of the
+entropy rates of Table~\ref{tab:hk}, as \eqref{eq:gap} predicts. The upper bound,
+which is the geometric completion of the histogram, is much closer to the truth
+than the lower one: for the Lorenz series it is within $0.01$ from $n=7$ and
+within $0.001$ from $n=26$. The same interval computed from $4\times10^5$ sampled
+blocks ($q=24$) agrees with the exact one within its standard error, which is
+between $2\times10^{-4}$ and $7\times10^{-4}$.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/entropy_bounds.pdf}
+\caption{Certified interval for the entropy of the diagonal line lengths from
+windows of at most $n+2$ cells (Theorem~\ref{thm:sandwich}), and the exact value.
+$K=2\times10^4$, $\varepsilon=0.1$, $\ell=2$.}\label{fig:entropy}
+\end{figure}
+
+\paragraph{The longest line.} Completing the histogram geometrically beyond
+$n=8$ and asking at which length one line is expected gives a prediction of
+$L_{\max}$ from short windows. For white noise it gives $10.3$, $11.9$ and $13.0$
+for $K=5\times10^3$, $2\times10^4$ and $8\times10^4$, against $10$, $11$ and $12$
+observed; for the logistic map $23.3$, $27.8$ and $32.0$ against $24$, $27$ and
+$30$. For the Lorenz series it gives $100$, $125$ and $150$ against $200$, $238$
+and $335$: the lines that set the maximum are far beyond the depth at which the
+completion is valid, and no bounded neighbourhood sees them, in line with
+Theorem~\ref{thm:lmax}.

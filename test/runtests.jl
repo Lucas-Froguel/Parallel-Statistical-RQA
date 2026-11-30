@@ -105,6 +105,45 @@ tup(c) = (c.B, c.AD, c.ND, c.AV, c.NV)
         end
     end
 
+    @testset "window counts and entropy bounds" begin
+        using StatRQA: block_windows!
+        for (K, ε, th, q, kmax) in ((120, 0.3, 1, 6, 5), (90, 0.5, 0, 9, 8), (70, 0.6, 2, 4, 12))
+            x = rand(rng, K)
+            rp = RP(x, ε; theiler=th)
+            # brute-force window counts
+            Wb = [count(all(rp(a + s, b + s) for s in 0:k-1) for a in 1:K, b in 1:K) for k in 1:kmax]
+            P = diagonal_histogram(x, ε; theiler=th)
+            @test window_totals(P, kmax) == Wb
+            @test sum(l * P[l] for l in eachindex(P)) == reference(x, ε; theiler=th).counts.B
+            # histogram as the second difference of the window totals
+            W = window_totals(P, length(P) + 2)
+            @test all(P[l] == W[l] - 2W[l + 1] + W[l + 2] for l in eachindex(P))
+            # block sampling of the window totals is exactly unbiased
+            M = Vector{UInt64}(undef, q + kmax - 1); cnt = zeros(Int, kmax)
+            for i in (2 - q):K, j in (2 - q):K
+                block_windows!(cnt, M, rp, i, j, q, kmax)
+            end
+            @test cnt == q^2 .* Wb
+            # entropy sandwich, for every truncation depth
+            H = line_entropy(P; lmin=2)
+            for n in 2:length(P)
+                lo, hi = entropy_bounds(W, 2, min(n, length(W) - 2))
+                @test lo <= H + 1e-12 && H <= hi + 1e-12
+            end
+            lo, hi = entropy_bounds(W, 2, length(P))
+            @test lo ≈ H && hi ≈ H
+        end
+        # collision probabilities of a Markov chain: c_k = u' Q^(k-1) 1 with Q = P .^ 2
+        Pm = [0.5 0.3 0.2; 0.1 0.6 0.3; 0.4 0.1 0.5]
+        π = (Pm' - [1 0 0; 0 1 0; 0 0 1]); π[end, :] .= 1; π = π \ [0, 0, 1]
+        for k in 1:5
+            direct = sum(Iterators.product(ntuple(_ -> 1:3, k)...)) do w
+                (π[w[1]] * prod(Pm[w[t], w[t + 1]] for t in 1:k-1; init=1.0))^2
+            end
+            @test direct ≈ (π .^ 2)' * (Pm .^ 2)^(k - 1) * ones(3)
+        end
+    end
+
     @testset "estimators" begin
         x = rand(rng, 3000)
         ref = reference(x, 0.1)

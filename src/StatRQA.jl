@@ -16,7 +16,8 @@ using LinearAlgebra, Random, Statistics
 
 export RP, reference, RQACounts, sample_blocks, BlockSample, estimates, Estimate,
        mean_of_ratios, rqa, sample_moments, sample_moments_gpu, block_counts_gpu, Moments, det_truncation_factor, lam_truncation_factor,
-       normal_quantile
+       normal_quantile, diagonal_histogram, window_totals, line_entropy, entropy_bounds,
+       sample_windows, jackknife
 
 include("recurrence.jl")
 include("reference.jl")
@@ -24,6 +25,7 @@ include("bitblocks.jl")
 include("blocks.jl")
 include("estimators.jl")
 include("moments.jl")
+include("windows.jl")
 include("theory.jl")
 
 # Implemented by the KernelAbstractions extension (load KernelAbstractions and a

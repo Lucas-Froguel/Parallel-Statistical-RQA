@@ -118,6 +118,8 @@ cheaper per evaluation than scattered ones; $q=32$ is a good default.
 of $0.01$, against the block size. $K=10^5$, $\varepsilon=0.1$.}\label{fig:efficiency}
 \end{figure}
 
+\input{locality}
+
 \input{benchmark}
 
 \input{gpu}
@@ -133,12 +135,17 @@ small microstates as the two ends of one family, shows that all its members are
 unbiased once the halo is read, attaches a standard error to each, and identifies
 the block size as a free parameter to be chosen for efficiency.
 
-\paragraph{Scope and limitations.} The theory covers every quantifier that is a
-ratio of totals of local statistics: RR, DET, LAM, $L$, TT for any minimal
-lengths, and by the same argument their cross- and joint-recurrence versions.
-It does not cover quantifiers that depend on unbounded neighbourhoods, such as the
-longest line or the entropy of the line-length distribution, for which a halo of
-fixed width leaves a truncation error. The confidence intervals are with respect
+\paragraph{Scope and limitations.} The unbiased estimators cover every quantifier
+that is a ratio of totals of local statistics: RR, DET, LAM, $L$, TT and the
+sample entropy for any minimal lengths, and by the same argument their cross- and
+joint-recurrence versions. For the entropy of the line-length distribution
+sampling gives a certified interval, not an estimate, and for the longest line it
+gives nothing that does not grow with $K$ (Section~\ref{sec:estimability}). The
+results of Sections~\ref{sec:nonlocal} and~\ref{sec:estimability} are stated for
+diagonal lines; the vertical case needs no new idea but was not written out, and
+Theorem~\ref{thm:lmax} is proved for symbolic series only. The convergence of
+$h_k$ is established for independent and Markov series and is otherwise
+empirical. The confidence intervals are with respect
 to the full-plot value of the given series, not to a property of the underlying
 system (Remark~\ref{rem:floor}). The stopping rule relies on the normal
 approximation, which is poor for proportions within a few standard errors of $0$

@@ -23,6 +23,22 @@ estimates(s)                           # RR, DET, LAM, L, TT
 reference(x[1:20_000], 0.1)            # exact full-plot values, O(K^2)
 ```
 
+## Non-local quantifiers
+
+The line-length histogram is the second difference of window counts, which are
+local. From windows of at most `n + 2` cells one gets an interval that provably
+contains the line-length entropy:
+
+```julia
+W = sample_windows(x, 0.1, 24, 400_000; kmax = 14)          # unbiased window counts
+jackknife(w -> entropy_bounds(w, 2, 12)[1], W)              # lower bound ± s.e.
+jackknife(w -> entropy_bounds(w, 2, 12)[2], W)              # upper bound ± s.e.
+jackknife(w -> -log(w[3] / w[2]), W)                        # sample entropy, m = 2
+
+P = diagonal_histogram(x, 0.1)                              # exact histogram, O(K^2)
+line_entropy(P), entropy_bounds(window_totals(P, 14), 2, 12)
+```
+
 ## GPU
 
 Load KernelAbstractions and a GPU package; the series decides where the work runs.
@@ -43,7 +59,7 @@ rqa(xd, 0.1f0; tol = 0.001, q = 30, sampler = sample_moments_gpu)
 |---|---|
 | `src/` | the package: lazy recurrence plot, exact reference, block kernels, estimators, truncation law |
 | `test/` | exactness tests: both theorems are checked as integer identities by exhaustive enumeration |
-| `experiments/run.jl` | numerical experiments, one CSV per experiment in `results/` |
+| `experiments/run.jl`, `experiments/locality.jl` | numerical experiments, one CSV per experiment in `results/` |
 | `ext/` | GPU kernel (KernelAbstractions extension) |
 | `bench/compare.jl` | accuracy and time against RecurrenceMicrostatesAnalysis.jl |
 | `gpu/check.jl`, `gpu/bench.jl` | GPU kernel against the CPU kernel (exact equality), and the CPU/GPU benchmark |
@@ -54,6 +70,7 @@ rqa(xd, 0.1f0; tol = 0.001, q = 30, sampler = sample_moments_gpu)
 ```sh
 julia -t auto --project=. -e 'using Pkg; Pkg.test()'
 julia -t auto --project=experiments experiments/run.jl
+julia -t auto --project=experiments experiments/locality.jl
 julia -t auto --project=bench bench/compare.jl
 julia -t auto --project=gpu gpu/check.jl && julia -t auto --project=gpu gpu/bench.jl
 .venv/bin/python paper/figures.py
